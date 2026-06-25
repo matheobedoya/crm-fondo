@@ -112,6 +112,7 @@ tr:hover td{background:var(--bg2)}
     <button onclick="showPage('seguimiento',this)">📋 Seguimiento</button>
     <button onclick="showPage('comparar',this)">🔀 Comparar bases</button>
     <button onclick="showPage('reportes',this)">📈 Reportes</button>
+    <button onclick="showPage('correos',this)">✉️ Constructor correos</button>
   </div>
 
   <!-- INICIO -->
@@ -322,6 +323,80 @@ tr:hover td{background:var(--bg2)}
       <button class="btn" onclick="exportBackup()">💾 Backup JSON</button>
     </div>
   </div>
+
+  <!-- CONSTRUCTOR DE CORREOS -->
+  <div id="page-correos" class="page">
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;min-height:600px">
+      
+      <!-- Panel izquierdo: campos -->
+      <div>
+        <div class="section-title" style="margin-top:0">Campos de la campaña</div>
+
+        <!-- Selector de plantilla -->
+        <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+          <button class="toggle-btn active" id="plt-btn-1" onclick="selectPlantilla(1)">Plantilla 1</button>
+          <button class="toggle-btn" id="plt-btn-2" onclick="selectPlantilla(2)" style="opacity:.45;cursor:not-allowed" title="Próximamente">Plantilla 2</button>
+          <button class="toggle-btn" id="plt-btn-3" onclick="selectPlantilla(3)" style="opacity:.45;cursor:not-allowed" title="Próximamente">Plantilla 3</button>
+          <button class="toggle-btn" id="plt-btn-4" onclick="selectPlantilla(4)" style="opacity:.45;cursor:not-allowed" title="Próximamente">Plantilla 4</button>
+        </div>
+
+        <!-- Opción: cargar desde campaña guardada -->
+        <div class="card" style="padding:10px;margin-bottom:12px;background:var(--bg2)">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:5px">Cargar desde campaña guardada</div>
+          <div style="display:flex;gap:6px">
+            <select id="ec-camp-select" style="flex:1;padding:5px 8px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:12px">
+              <option value="">Selecciona una campaña...</option>
+            </select>
+            <button class="btn btn-sm btn-primary" onclick="cargarDesdeCampana()">Cargar</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="form-group"><label>Asunto del correo</label><input type="text" id="ec-asunto" placeholder="El asunto que verá el destinatario" oninput="updatePreview()"></div>
+          <div class="form-group"><label>URL imagen banner</label><input type="text" id="ec-img" placeholder="https://..." oninput="updatePreview()"></div>
+          <div class="form-group"><label>Gancho (título principal)</label><input type="text" id="ec-gancho" placeholder="Frase que engancha al lector" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Objetivo (subtítulo producto)</label><input type="text" id="ec-objetivo" placeholder="Nombre del producto o acción" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Empatía (cuerpo principal)</label><textarea id="ec-empatia" placeholder="Párrafos de conexión emocional con el lector..." style="height:80px" oninput="updatePreview()"></textarea></div>
+          <div class="form-group"><label>Solución / propuesta de valor</label><textarea id="ec-solucion" placeholder="Bullets o párrafos con los beneficios clave..." style="height:80px" oninput="updatePreview()"></textarea></div>
+          <div class="form-group"><label>CTA (texto del botón)</label><input type="text" id="ec-cta" placeholder="¡Quiero saber más!" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Preheader / frase de cierre</label><input type="text" id="ec-preheader" placeholder="Frase final en itálica" oninput="updatePreview()"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="copyEmailHTML()">📋 Copiar HTML para Gmail</button>
+          <button class="btn" onclick="resetCampos()">↺ Limpiar</button>
+        </div>
+        <div id="ec-copy-status" style="font-size:11px;color:var(--text3);margin-top:6px"></div>
+
+        <!-- Instrucciones Gmail -->
+        <div class="card" style="margin-top:12px;background:var(--info-bg);border-color:#b8d4f0">
+          <p style="font-size:11px;color:var(--info-text);line-height:1.5">
+            <strong>¿Cómo pegarlo en Gmail?</strong><br>
+            1. Copia el HTML con el botón de arriba<br>
+            2. Abre Gmail → Redactar nuevo correo<br>
+            3. Pega con <strong>Ctrl+Shift+V</strong> (pegar sin formato) NO — usa el método:<br>
+            4. En Gmail → menú 3 puntos → <strong>"Más opciones"</strong> → no aplica directamente. Mejor:<br>
+            <strong>Recomendado:</strong> Abre una pestaña nueva, pega el HTML en un archivo .html, ábrelo en el navegador, selecciona todo (Ctrl+A), cópialo (Ctrl+C) y pégalo en el cuerpo del correo de Gmail.
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel derecho: preview en vivo -->
+      <div style="display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="section-title" style="margin:0">Preview en vivo</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span id="ec-plantilla-label" style="font-size:11px;color:var(--text3)">Plantilla 1 — activa</span>
+            <button class="btn btn-sm" onclick="openPreviewNewTab()">↗ Abrir en pestaña</button>
+          </div>
+        </div>
+        <div style="flex:1;border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:#f0f0f0;min-height:500px">
+          <iframe id="ec-preview" style="width:100%;height:100%;min-height:500px;border:none;background:#fff" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -400,6 +475,7 @@ function populateFilters(){
     s.innerHTML=id==='g-campana'?'<option value="">Sin campaña</option>':'<option value="">Todas las campañas</option>';
     campanas.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.asunto;s.appendChild(o);});
   });
+  if(typeof populateEmailCampSelect==='function') populateEmailCampSelect();
 }
 
 function getFilteredAfil(){
@@ -875,6 +951,375 @@ async function loadFromDrive(){
 
 document.getElementById('g-fecha').value=new Date().toISOString().slice(0,10);
 loadFromDrive();
+
+// ===== CONSTRUCTOR DE CORREOS =====
+let activePlantilla = 1;
+
+const plantillas = {
+  1: {
+    nombre: "Plantilla 1",
+    html: `<!DOCTYPE html>
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" lang="en">
+
+<head>
+	<title></title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"><link href="https://fonts.googleapis.com/css2?family=Lato:wght@100;200;300;400;500;600;700;800;900" rel="stylesheet" type="text/css"><style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			padding: 0;
+		}
+
+		a[x-apple-data-detectors] {
+			color: inherit !important;
+			text-decoration: inherit !important;
+		}
+
+		#MessageViewBody a {
+			color: inherit;
+			text-decoration: none;
+		}
+
+		p {
+			line-height: inherit
+		}
+
+		.desktop_hide,
+		.desktop_hide table {
+			mso-hide: all;
+			display: none;
+			max-height: 0px;
+			overflow: hidden;
+		}
+
+		.image_block img+div {
+			display: none;
+		}
+
+		sup,
+		sub {
+			font-size: 75%;
+			line-height: 0;
+		}
+
+		@media (max-width: 620px) {
+			.row-content {
+				width: 100% !important;
+			}
+
+			.stack .column {
+				width: 100%;
+				display: block;
+			}
+
+			.mobile_hide {
+				min-height: 0;
+				max-height: 0;
+				max-width: 0;
+				display: none;
+				overflow: hidden;
+				font-size: 0;
+			}
+
+			.desktop_hide,
+			.desktop_hide table {
+				display: table !important;
+				max-height: none !important;
+			}
+
+			.row-1 .column-1 .block-7.button_block td.pad {
+				text-align: center !important;
+				padding: 10px !important;
+			}
+
+			.row-1 .column-1 .block-7.button_block span {
+				font-size: 16px !important;
+				line-height: 32px !important;
+			}
+
+			.row-1 .column-1 .block-4.divider_block td.pad,
+			.row-1 .column-1 .block-8.divider_block td.pad {
+				padding: 10px !important;
+				text-align: center !important;
+				font-size: 1px;
+			}
+
+			.row-1 .column-1 .block-4.divider_block td.pad table,
+			.row-1 .column-1 .block-8.divider_block td.pad table {
+				display: inline-table;
+			}
+		}
+	</style></head>
+
+<body class="body" style="margin: 0; padding: 0; -webkit-text-size-adjust: none; text-size-adjust: none; background-color: #ffffff;">
+	<table class="nl-container" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff;">
+		<tbody>
+			<tr>
+				<td>
+					<table class="row row-1" align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+						<tbody>
+							<tr>
+								<td>
+									<table class="row-content stack" align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-radius: 0; color: #000000; width: 600px; margin: 0 auto;" width="600">
+										<tbody>
+											<tr>
+												<td class="column column-1" width="100%" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top;">
+													<table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+														<tr>
+															<td class="col-pad" style="padding-bottom:5px;padding-top:5px;">
+																<table class="image_block block-1" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																	<tr>
+																		<td class="pad" style="width:100%;" align="center">
+																			<div style="max-width: 600px;"><img src="{{IMG_URL}}" style="display: block; height: auto; border: 0; width: 100%;" width="600" alt="{{ASUNTO}}" title="" height="auto"></div>
+																		</td>
+																	</tr>
+																</table>
+																<table class="heading_block block-2" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																	<tr>
+																		<td class="pad" style="width:100%;" align="center">
+																			<h1 style="margin: 0; color: #26231e; direction: ltr; font-family: 'Lato', Tahoma, Verdana, Segoe, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: normal; line-height: 1.2; text-align: center; margin-top: 0; margin-bottom: 0; mso-line-height-alt: 40px;">{{GANCHO}}</h1>
+																		</td>
+																	</tr>
+																</table>
+																<table class="paragraph_block block-3" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;">
+																	<tr>
+																		<td class="pad">
+																			<div style="color:#000000;direction:ltr;font-family:'Lato', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:400;letter-spacing:0px;line-height:1.2;text-align:left;mso-line-height-alt:19px;">
+																				<p style="margin: 0; white-space: pre-line;">{{EMPATIA}}</p>
+																			</div>
+																		</td>
+																	</tr>
+																</table>
+																<table class="divider_block block-4" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																	<tr>
+																		<td class="pad" align="center">
+																			<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																				<tr>
+																					<td class="divider_inner" style="font-size: 1px; line-height: 1px; border-top: 1px solid #ff7e07;"><span style="word-break: break-word;">&#8202;</span></td>
+																				</tr>
+																			</table>
+																		</td>
+																	</tr>
+																</table>
+																<table class="heading_block block-5" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																	<tr>
+																		<td class="pad" style="width:100%;" align="center">
+																			<h1 style="margin: 0; color: #26231e; direction: ltr; font-family: 'Lato', Tahoma, Verdana, Segoe, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: normal; line-height: 1.2; text-align: center; margin-top: 0; margin-bottom: 0; mso-line-height-alt: 40px;">{{OBJETIVO}}</h1>
+																		</td>
+																	</tr>
+																</table>
+																<table class="paragraph_block block-6" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;">
+																	<tr>
+																		<td class="pad">
+																			<div style="color:#333333;direction:ltr;font-family:'Lato', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:400;letter-spacing:0px;line-height:1.2;text-align:left;mso-line-height-alt:19px;">
+																				<p style="margin: 0; white-space: pre-line;">{{SOLUCION}}</p>
+																			</div>
+																		</td>
+																	</tr>
+																</table>
+																<table class="button_block block-7" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																	<tr>
+																		<td class="pad" align="center"><span class="button" style="background-color: #ed9c21; border-bottom: 0px solid transparent; border-left: 0px solid transparent; border-radius: 4px; border-right: 0px solid transparent; border-top: 0px solid transparent; color: #ffffff; display: inline-block; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 400; mso-border-alt: none; text-align: center; width: auto; word-break: keep-all; letter-spacing: normal;"><span class="btn-pad" style="word-break: break-word; padding-left: 20px; padding-right: 20px; padding-top: 5px; padding-bottom: 5px; display: block;"><span style="word-break: break-word; line-height: 32px;">{{CTA}}</span></span></span></td>
+																	</tr>
+																</table>
+																<table class="divider_block block-8" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																	<tr>
+																		<td class="pad" align="center">
+																			<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+																				<tr>
+																					<td class="divider_inner" style="font-size: 1px; line-height: 1px; border-top: 1px solid #ff7e07;"><span style="word-break: break-word;">&#8202;</span></td>
+																				</tr>
+																			</table>
+																		</td>
+																	</tr>
+																</table>
+																<table class="paragraph_block block-9" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;">
+																	<tr>
+																		<td class="pad">
+																			<div style="color:#333333;direction:ltr;font-family:'Lato', Tahoma, Verdana, Segoe, sans-serif;font-size:18px;font-weight:400;letter-spacing:0px;line-height:1.2;text-align:left;mso-line-height-alt:22px;">
+																				<p style="margin: 0;"><em>{{PREHEADER}}</em></p>
+																			</div>
+																		</td>
+																	</tr>
+																</table>
+															</td>
+														</tr>
+													</table>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<table class="row row-2" align="center" width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+						<tbody>
+							<tr>
+								<td>
+									<table class="row-content stack" align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #333333; border-radius: 0; color: #000000; width: 600px; margin: 0 auto;" width="600">
+										<tbody>
+											<tr>
+												<td class="column column-1" width="100%" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top;">
+													<table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+														<tr>
+															<td class="col-pad" style="padding-bottom:5px;padding-top:5px;">
+																<table class="paragraph_block block-1" width="100%" border="0" cellpadding="10" cellspacing="0" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;">
+																	<tr>
+																		<td class="pad">
+																			<div style="color:#ffffff;direction:ltr;font-family:'Lato', Tahoma, Verdana, Segoe, sans-serif;font-size:13px;font-weight:400;letter-spacing:0px;line-height:1.2;text-align:center;mso-line-height-alt:16px;">
+																				<p style="margin: 0; margin-bottom: 16px;">Fund4Me — Fundado para mí&nbsp;<br><br></p>
+																				<p align="center" style="margin: 0; margin-bottom: 16px;">Acompañamos con&nbsp;<strong>ahorro automático</strong>,&nbsp;<strong>crédito responsable</strong>&nbsp;y&nbsp;<strong>convenios reales</strong>&nbsp;para tu día a día.<br><strong>Datos protegidos • Procesos claros • Cercanía humana</strong>&nbsp;<br><br>¿Dudas? Escríbenos a&nbsp;<strong><a rel="noopener" target="_blank" style="text-decoration: underline; color: #ff7e07;">Alejandra.posada@sofka.com.co</a></strong>&nbsp;<br>o agenda&nbsp;<strong>asesoría de<a href="https://calendar.app.google/wybXrWcrPbUSMmEM7?utm_source=hs_email&utm_medium=email&_hsenc=p2ANqtz-8J68UZ7cquBjG6eOGLSRWCK8oO8pj_ssdxn6495stbawItgMLzFpgsheF5DeF8eOQzV41m" target="_blank" rel="noopener" style="text-decoration: underline; color: #ff7e07;">&nbsp;15 min</a></strong>.</p>
+																				<p align="center" style="margin: 0;">Entidad sin ánimo de lucro del sector solidario.&nbsp;</p>
+																			</div>
+																		</td>
+																	</tr>
+																</table>
+															</td>
+														</tr>
+													</table>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+		</tbody>
+	</table></body>
+
+</html>`
+  },
+  2: null,
+  3: null,
+  4: null
+};
+
+function selectPlantilla(n) {
+  if (!plantillas[n]) return;
+  activePlantilla = n;
+  document.querySelectorAll('[id^="plt-btn-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('plt-btn-' + n).classList.add('active');
+  document.getElementById('ec-plantilla-label').textContent = plantillas[n].nombre + ' — activa';
+  updatePreview();
+}
+
+function fillPlantilla(html, fields) {
+  let result = html;
+  Object.entries(fields).forEach(([key, val]) => {
+    const safe = (val || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    result = result.split('{{' + key + '}}').join(safe);
+  });
+  return result;
+}
+
+function updatePreview() {
+  const plt = plantillas[activePlantilla];
+  if (!plt) return;
+  const fields = {
+    ASUNTO: document.getElementById('ec-asunto').value,
+    IMG_URL: document.getElementById('ec-img').value || 'https://via.placeholder.com/600x300/ed9c21/ffffff?text=Banner+campaña',
+    GANCHO: document.getElementById('ec-gancho').value || '(Título principal)',
+    OBJETIVO: document.getElementById('ec-objetivo').value || '(Nombre del producto / acción)',
+    EMPATIA: document.getElementById('ec-empatia').value || '(Cuerpo del correo)',
+    SOLUCION: document.getElementById('ec-solucion').value || '(Propuesta de valor)',
+    CTA: document.getElementById('ec-cta').value || '¡Quiero saber más!',
+    PREHEADER: document.getElementById('ec-preheader').value || '(Frase de cierre)'
+  };
+  const rendered = fillPlantilla(plt.html, fields);
+  const iframe = document.getElementById('ec-preview');
+  const doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open(); doc.write(rendered); doc.close();
+}
+
+function copyEmailHTML() {
+  const plt = plantillas[activePlantilla];
+  if (!plt) return;
+  const fields = {
+    ASUNTO: document.getElementById('ec-asunto').value,
+    IMG_URL: document.getElementById('ec-img').value || '',
+    GANCHO: document.getElementById('ec-gancho').value,
+    OBJETIVO: document.getElementById('ec-objetivo').value,
+    EMPATIA: document.getElementById('ec-empatia').value,
+    SOLUCION: document.getElementById('ec-solucion').value,
+    CTA: document.getElementById('ec-cta').value,
+    PREHEADER: document.getElementById('ec-preheader').value
+  };
+  const html = fillPlantilla(plt.html, fields);
+  navigator.clipboard.writeText(html).then(() => {
+    const st = document.getElementById('ec-copy-status');
+    st.textContent = '✓ HTML copiado al portapapeles — ' + new Date().toLocaleTimeString('es-CO');
+    setTimeout(() => st.textContent = '', 4000);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = html; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    document.getElementById('ec-copy-status').textContent = '✓ HTML copiado.';
+  });
+}
+
+function openPreviewNewTab() {
+  const plt = plantillas[activePlantilla];
+  if (!plt) return;
+  const fields = {
+    ASUNTO: document.getElementById('ec-asunto').value,
+    IMG_URL: document.getElementById('ec-img').value || 'https://via.placeholder.com/600x300/ed9c21/ffffff?text=Banner+campaña',
+    GANCHO: document.getElementById('ec-gancho').value || '(Título principal)',
+    OBJETIVO: document.getElementById('ec-objetivo').value || '(Nombre del producto / acción)',
+    EMPATIA: document.getElementById('ec-empatia').value || '(Cuerpo del correo)',
+    SOLUCION: document.getElementById('ec-solucion').value || '(Propuesta de valor)',
+    CTA: document.getElementById('ec-cta').value || '¡Quiero saber más!',
+    PREHEADER: document.getElementById('ec-preheader').value || '(Frase de cierre)'
+  };
+  const html = fillPlantilla(plt.html, fields);
+  const w = window.open('', '_blank');
+  w.document.write(html); w.document.close();
+}
+
+function cargarDesdeCampana() {
+  const id = document.getElementById('ec-camp-select').value;
+  if (!id) return;
+  const c = campanas.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('ec-asunto').value = c.asunto || '';
+  document.getElementById('ec-img').value = c.img || '';
+  document.getElementById('ec-gancho').value = c.gancho || '';
+  document.getElementById('ec-objetivo').value = c.objetivo || '';
+  document.getElementById('ec-empatia').value = c.empatia || '';
+  document.getElementById('ec-solucion').value = c.solucion || '';
+  document.getElementById('ec-cta').value = c.cta || '';
+  document.getElementById('ec-preheader').value = c.preheader || '';
+  updatePreview();
+}
+
+function resetCampos() {
+  ['ec-asunto','ec-img','ec-gancho','ec-objetivo','ec-empatia','ec-solucion','ec-cta','ec-preheader'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  updatePreview();
+}
+
+function populateEmailCampSelect() {
+  const s = document.getElementById('ec-camp-select');
+  if (!s) return;
+  const prev = s.value;
+  s.innerHTML = '<option value="">Selecciona una campaña...</option>';
+  campanas.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.id; o.textContent = c.asunto;
+    s.appendChild(o);
+  });
+  if (prev) s.value = prev;
+}
+
 </script>
 </body>
 </html>
